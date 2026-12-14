@@ -105,6 +105,9 @@ textarea{min-height:110px}
 .wr .wb{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
 .wr input{padding:6px;font-size:.85rem}
 .wr.sent .wn::after{content:' ✓';color:var(--ac);font-weight:800}
+.chp{display:inline-flex;gap:3px;align-items:center;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:1px 4px 1px 9px;margin:2px;font-size:.75rem;white-space:nowrap}
+.chp button,.lt button.x2{background:none;border:0;color:var(--mut);cursor:pointer;padding:0 4px;font:inherit}
+.lgf{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--bd)}
 .card .or{display:none}
 .orn .card{overflow:hidden}
 .orn .card .or{display:block;position:absolute;width:2.3cm;height:2.3cm;pointer-events:none;margin:0}
@@ -210,6 +213,13 @@ textarea{min-height:110px}
 <button class="btn" id="pdfb" style="margin-top:8px;background:transparent;color:var(--ac);border:1px solid var(--ac)">📄 حفظ كملف PDF (الأضمن للجوال والكمبيوتر)</button>
 <p class="hint">إذا لم تعمل الطباعة المباشرة: احفظ ملف PDF ثم افتحه واطبعه من أي قارئ PDF، وهو مضبوط على A4 بالعرض.</p>
 <div style="border-top:1px dashed var(--bd);margin-top:14px;padding-top:12px">
+<span class="lb">مسح أسماء المعلمين</span>
+<select id="clrw"><option value="all">أسماء الحصص وإشراف الفسحة</option><option value="p">أسماء الحصص فقط</option><option value="r">إشراف الفسحة فقط</option></select>
+<label style="display:flex;gap:6px;align-items:center;font-size:.85rem;margin:8px 0"><input type="checkbox" id="clrauto"> مسح الأسماء تلقائيًا بعد الطباعة أو حفظ PDF</label>
+<button class="sm" id="clrnow">🧹 مسح الأسماء الآن</button>
+<p class="hint">يُحفظ التوزيع في السجل قبل المسح إذا فعّلت «حفظ التوزيع في السجل تلقائيًا». ولا يُمسح اسم المعلم بعد المشاركة أو إرسال الصور.</p>
+</div>
+<div style="border-top:1px dashed var(--bd);margin-top:14px;padding-top:12px">
 <span class="lb">أو: كل بطاقة في ملف مستقل (تُحفظ كلها في ملف مضغوط ZIP)</span>
 <select id="fmt" style="margin-bottom:8px"><option value="png">كل بطاقة صورة PNG</option><option value="pdf">كل بطاقة ملف PDF بحجمها</option></select>
 <button class="btn" id="zipb" style="background:transparent;color:var(--ac);border:1px solid var(--ac)">📦 حفظ كل بطاقة في ملف مستقل</button>
@@ -268,7 +278,7 @@ window.claude={use:async n=>{
  return null}};
 const P=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة'];
 const $=s=>document.querySelector(s);
-let S={teachers:[],classes:[],sel:[],grid:{},date:'',empty:false,font:'Cairo',rec:'0',bw:false,rt:{1:[],2:[]},rl:{1:'',2:''},rpos:'below',dz:'1',tmOn:true,ct:{},col:{},wait:false,sdate:true,orn:true,tint:true,ornT:'rose',laG:'g3',laS:'s3',imgT:false,qual:6,csch:'period',solid:'#0b7285',log:{},lgn:{t:[],c:[]},lgauto:false,ph:{},wat:''};
+let S={teachers:[],classes:[],sel:[],grid:{},date:'',empty:false,font:'Cairo',rec:'0',bw:false,rt:{1:[],2:[]},rl:{1:'',2:''},rpos:'below',dz:'1',tmOn:true,ct:{},col:{},wait:false,sdate:true,orn:true,tint:true,ornT:'rose',laG:'g3',laS:'s3',imgT:false,qual:6,csch:'period',solid:'#0b7285',log:{},lgn:{t:[],c:[]},lgauto:false,ph:{},wat:'',clrauto:false,clrw:'all'};
 let FRESH=true;
 try{const v=localStorage.getItem('subs3');if(v){FRESH=false;S=Object.assign(S,JSON.parse(v))}}catch(e){}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -330,7 +340,7 @@ function renderDz(){
  $('#laS').innerHTML=Object.keys(LAYS).map(k=>`<option value="${k}">${LAYS[k]}</option>`).join('');$('#laS').value=S.laS||'s3';
  $('#imgT').checked=S.imgT===true;$('#qual').value=String(S.qual||6);
  $('#csch').value=S.csch||'period';$('#solid').value=S.solid||'#0b7285';$('#solid').style.display=(S.csch==='single')?'block':'none';
- $('#lgauto').checked=!!S.lgauto;if(!$('#lgd').value)$('#lgd').value=S.date;lgRender();
+ $('#lgauto').checked=!!S.lgauto;$('#clrauto').checked=!!S.clrauto;$('#clrw').value=S.clrw||'all';if(!$('#lgd').value)$('#lgd').value=S.date;lgRender();
  walRender();
  $('#sdate').checked=S.sdate!==false;$('#orn').checked=S.orn!==false;$('#tint').checked=S.tint!==false;
  box.innerHTML=Object.keys(DZN).map(k=>`<button class="dzb${S.dz===k?' on':''}" data-dz="${k}"><div class="d${k}"><div class="card p4">${ORI()}<div class="nm">اسم المعلم</div><div class="pn"><span>الحصة الرابعة</span></div><div class="cn">١/٣</div><div class="dt">١٢ ربيع الآخر ١٤٤٨ هـ</div></div></div><b>${DZN[k]}</b></button>`).join('');
@@ -403,16 +413,17 @@ $('#rpos').value=S.rpos;$('#rpos').onchange=e=>{S.rpos=e.target.value;save();car
 $('#bw').onchange=e=>{S.bw=e.target.value==='1';save();cards();renderDz()};
 function popPrint(){
  autoLog();
- if(window.self===window.top){window.print();return}
+ if(window.self===window.top){window.print();afterPrintClear();return}
  const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
  const lk=[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>'<link href="'+l.href+'" rel="stylesheet">').join('');
  const h='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>توزيع الحصص</title>'+lk+'<style>'+css+'</style></head><body><div class="ui" style="text-align:center;padding:10px"><button class="btn" style="width:auto" onclick="window.print()">🖨️ طباعة</button></div><main>'+cleanSheet()+'</main><script>setTimeout(function(){try{window.print()}catch(e){}},900)<\/script></body></html>';
  const w=window.open('','_blank');
- if(!w){window.print();return}
- w.document.open();w.document.write(h);w.document.close();
+ if(!w){window.print();afterPrintClear();return}
+ w.document.open();w.document.write(h);w.document.close();afterPrintClear(1500);
 }
 $('#print').onclick=popPrint;
 $('#zipb').onclick=async()=>{
+ autoLog();
  const b=$('#zipb'),t0=b.textContent;
  const done=m=>{b.disabled=false;b.textContent=t0;if(m)alert(m)};
  b.disabled=true;b.textContent='⏳ جارٍ التجهيز...';
@@ -454,7 +465,7 @@ $('#zipb').onclick=async()=>{
   b.textContent='⏳ جارٍ الضغط...';
   const buf=await zip.generateAsync({type:'arraybuffer'});
   await dl.save({filename:'cards-'+S.date+'.zip',data:buf});
-  done();
+  done();if(S.clrauto)clearNames();
  }catch(e){if(box)document.body.removeChild(box);done('تعذّر إنشاء الملفات: '+((e&&(e.code||e.message))||e))}
 };
 $('#pdfb').onclick=async()=>{
@@ -498,7 +509,7 @@ $('#pdfb').onclick=async()=>{
    }
   }
   await dl.save({filename:'class-cards.pdf',data:pdf.output('arraybuffer')});
-  done();
+  done();if(S.clrauto)clearNames();
  }catch(e){if(box)document.body.removeChild(box);done('تعذّر إنشاء الملف: '+((e&&(e.code||e.message))||e))}
 };
 
@@ -753,7 +764,7 @@ function lgCollect(){
 }
 function lgDec(d){
  const n=S.lgn||{t:[],c:[]};
- return((S.log||{})[d]||[]).map(e=>{const a=e.split('.');return{k:a[0][0],n:+a[0].slice(1),t:n.t[+a[1]]||'؟',c:a[2]===''||a[2]==null?'':(n.c[+a[2]]||'')}});
+ return((S.log||{})[d]||[]).map((e,ix)=>{const a=e.split('.');return{i:ix,k:a[0][0],n:+a[0].slice(1),t:n.t[+a[1]]||'؟',c:a[2]===''||a[2]==null?'':(n.c[+a[2]]||'')}});
 }
 function lgAll(){const o=[];Object.keys(S.log||{}).sort().forEach(d=>lgDec(d).forEach(e=>o.push(Object.assign({d},e))));return o}
 function lgSave(quiet){
@@ -766,14 +777,26 @@ function lgSave(quiet){
  $('#lgmsg').textContent=(had?'تم تحديث ':'تم حفظ ')+'سجل '+hij(S.date)+': '+items.filter(i=>i[0][0]==='p').length+' حصة و'+items.filter(i=>i[0][0]==='r').length+' إشراف فسحة';
  lgRender();return true;
 }
-const lgTbl=(head,rows,foot)=>'<table class="lt"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+(foot||'')+'</tbody></table>';
+const lgTbl=(head,rows,foot)=>'<table class="lt"><thead><tr>'+head.map(h=>String(h).startsWith('<th')?h:'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+(foot||'')+'</tbody></table>';
+function lgForm(){
+ const names=[...new Set([...(S.teachers||[]),...((S.lgn&&S.lgn.t)||[])])];
+ const opt=(l,ph)=>`<option value="">${ph}</option>`+l.map(x=>`<option>${esc(x)}</option>`).join('');
+ return `<div class="lgf"><select id="lgat">${opt(names,'المعلم')}</select><select id="lgak"><option value="p">حصة</option><option value="r">إشراف فسحة</option></select>
+ <select id="lgan">${[1,2,3,4,5,6].map(n=>`<option value="${n}">الحصة ${P[n-1]}</option>`).join('')}</select><select id="lgac">${opt(S.classes||[],'الفصل')}</select>
+ <button type="button" class="sm" id="lgaadd" style="grid-column:1/-1">➕ إضافة إلى سجل هذا اليوم</button></div>`;
+}
 function lgDaily(d){
- const es=lgDec(d);if(!es.length)return '<p class="hint">لا يوجد سجل محفوظ لهذا اليوم.</p>';
- const by={};es.forEach(e=>{(by[e.t]=by[e.t]||{p:[],r:[]})[e.k].push(e)});
- const rows=Object.keys(by).map(t=>({t,P:by[t].p.length,R:by[t].r.length,det:by[t].p.sort((a,b)=>a.n-b.n).map(e=>'ح'+e.n+' '+esc(e.c)).concat(by[t].r.sort((a,b)=>a.n-b.n).map(e=>'فسحة '+RNM[e.n])).join('، ')}))
-  .sort((a,b)=>(b.P+b.R)-(a.P+a.R)||a.t.localeCompare(b.t,'ar'));
- const tp=rows.reduce((n,r)=>n+r.P,0),tr=rows.reduce((n,r)=>n+r.R,0);
- return lgTbl(['#','المعلم','الحصص','الفسح','المجموع','التفصيل'],rows.map((r,i)=>`<tr><td>${i+1}</td><td class="tl">${esc(r.t)}</td><td>${r.P}</td><td>${r.R}</td><td><b>${r.P+r.R}</b></td><td class="dt2">${r.det}</td></tr>`),`<tr class="tot"><td></td><td class="tl">الإجمالي</td><td>${tp}</td><td>${tr}</td><td>${tp+tr}</td><td></td></tr>`);
+ const es=lgDec(d);let h='';
+ if(!es.length)h='<p class="hint">لا يوجد سجل محفوظ لهذا اليوم. يمكنك إضافة حصص يدويًا من النموذج أدناه.</p>';
+ else{
+  const by={};es.forEach(e=>{(by[e.t]=by[e.t]||{p:[],r:[]})[e.k].push(e)});
+  const rows=Object.keys(by).map(t=>({t,P:by[t].p.length,R:by[t].r.length,
+   ch:by[t].p.slice().sort((a,b)=>a.n-b.n).concat(by[t].r.slice().sort((a,b)=>a.n-b.n)).map(e=>`<span class="chp">${e.k==='p'?'ح'+e.n+' '+esc(e.c):'فسحة '+RNM[e.n]}<button type="button" data-lde="${e.i}" aria-label="حذف هذه الحصة">✕</button></span>`).join('')}))
+   .sort((a,b)=>(b.P+b.R)-(a.P+a.R)||a.t.localeCompare(b.t,'ar'));
+  const tp=rows.reduce((n,r)=>n+r.P,0),tr=rows.reduce((n,r)=>n+r.R,0);
+  h=lgTbl(['#','المعلم','الحصص','الفسح','المجموع','التفصيل (✕ لحذف حصة)',''],rows.map((r,i)=>`<tr><td>${i+1}</td><td class="tl">${esc(r.t)}</td><td>${r.P}</td><td>${r.R}</td><td><b>${r.P+r.R}</b></td><td class="dt2">${r.ch}</td><td><button type="button" class="x2" data-ldt="${esc(r.t)}" aria-label="حذف كل حصص المعلم" title="حذف كل حصص هذا المعلم في اليوم">🗑</button></td></tr>`),`<tr class="tot"><td></td><td class="tl">الإجمالي</td><td>${tp}</td><td>${tr}</td><td>${tp+tr}</td><td></td><td></td></tr>`);
+ }
+ return h+lgForm();
 }
 function lgPivot(dates,cols){ // cols: [{label,sub,test:(date)=>bool}]
  const T={};
@@ -786,14 +809,14 @@ function lgPivot(dates,cols){ // cols: [{label,sub,test:(date)=>bool}]
  const sums=cols.map((_,i)=>names.reduce((a,n)=>{a.P+=T[n].c[i].P;a.R+=T[n].c[i].R;return a},{P:0,R:0}));
  const tp=names.reduce((n,k)=>n+T[k].P,0),tr=names.reduce((n,k)=>n+T[k].R,0);
  const foot=`<tr class="tot"><td></td><td class="tl">الإجمالي</td>`+sums.map(c=>`<td>${cell(c)}</td>`).join('')+`<td>${tp}</td><td>${tr}</td><td>${tp+tr}</td><td></td></tr>`;
- return lgTbl(['#','المعلم'].concat(cols.map(c=>c.label+(c.sub?'<br><small>'+c.sub+'</small>':''))).concat(['حصص','فسح','المجموع','أيام']),rows,foot);
+ return lgTbl(['#','المعلم'].concat(cols.map(c=>c.d?`<th data-gd="${c.d}" style="cursor:pointer;text-decoration:underline">${c.label}<br><small>${c.sub}</small></th>`:c.label+(c.sub?'<br><small>'+c.sub+'</small>':''))).concat(['حصص','فسح','المجموع','أيام']),rows,foot);
 }
 function lgWeekly(d){
  const ws=wkS(d),days=[];for(let i=0;i<7;i++){const x=dOf(ws);x.setDate(x.getDate()+i);days.push(isoD(x))}
  const have=days.filter(x=>(S.log||{})[x]);
  const show=days.filter((x,i)=>i<5||have.includes(x));
  $('#lgh').textContent='الأسبوع: '+shD(days[0])+' – '+shD(days[6])+' ('+hij(days[0])+')';
- return lgPivot(have,show.map(x=>({label:DAYN[dOf(x).getDay()],sub:shD(x),test:y=>y===x})));
+ return lgPivot(have,show.map(x=>({label:DAYN[dOf(x).getDay()],sub:shD(x),d:x,test:y=>y===x})));
 }
 function lgMonthly(d,cal){
  const key=mKey(d,cal),dates=Object.keys(S.log||{}).filter(x=>mKey(x,cal)===key).sort();
@@ -830,6 +853,34 @@ async function lgExport(){
  try{await dl.save({filename:'periods-log.xlsx',data:XLSX.write(wb,{bookType:'xlsx',type:'array'})})}
  catch(e){alert('تعذّر الحفظ: '+((e&&(e.code||e.message))||e))}
 }
+const lgDay=()=>$('#lgd').value||S.date;
+$('#lgout').addEventListener('click',e=>{
+ const d=lgDay(),L=()=>(S.log=S.log||{});
+ const gd=e.target.closest('[data-gd]');
+ if(gd){$('#lgd').value=gd.dataset.gd;$('#lgm').value='d';lgRender();return}
+ const de=e.target.closest('[data-lde]');
+ if(de){const a=L()[d];if(a){a.splice(+de.dataset.lde,1);if(!a.length)delete L()[d];save();lgRender()}return}
+ const dt=e.target.closest('[data-ldt]');
+ if(dt){
+  if(!dt.dataset.arm){dt.dataset.arm='1';dt.textContent='⚠️';setTimeout(()=>{if(dt.isConnected){dt.dataset.arm='';dt.textContent='🗑'}},3000);return}
+  const nm=dt.dataset.ldt,keep=lgDec(d).filter(x=>x.t!==nm).map(x=>(S.log[d][x.i]));
+  if(keep.length)S.log[d]=keep;else delete S.log[d];
+  save();$('#lgmsg').textContent='تم حذف حصص '+nm+' من سجل '+hij(d);lgRender();return}
+ if(e.target.id==='lgaadd'){
+  const t=$('#lgat').value,k=$('#lgak').value,n=$('#lgan').value,c=$('#lgac').value;
+  if(!t){alert('اختر المعلم أولًا');return}
+  if(k==='p'&&!c){alert('اختر الفصل للحصة');return}
+  S.lgn=S.lgn||{t:[],c:[]};
+  L()[d]=L()[d]||[];L()[d].push(k+n+'.'+lgIdx(S.lgn.t,t)+'.'+(k==='p'?lgIdx(S.lgn.c,c):''));
+  save();$('#lgmsg').textContent='تمت إضافة '+(k==='p'?'حصة':'إشراف فسحة')+' لـ '+t+' في '+hij(d);lgRender();
+ }
+});
+$('#lgout').addEventListener('change',e=>{
+ if(e.target.id!=='lgak')return;
+ const r=e.target.value==='r';
+ $('#lgan').innerHTML=(r?[1,2,3]:[1,2,3,4,5,6]).map(n=>`<option value="${n}">${r?'الفسحة '+RNM[n]:'الحصة '+P[n-1]}</option>`).join('');
+ $('#lgac').style.display=r?'none':'';
+});
 let lgArm=0;
 $('#lgsave').onclick=()=>lgSave(false);
 $('#lgauto').onchange=e=>{S.lgauto=e.target.checked;save()};
@@ -842,6 +893,29 @@ $('#lgdel').onclick=()=>{
  lgArm=0;b.textContent='🗑 حذف سجل اليوم المعروض';delete S.log[d];save();$('#lgmsg').textContent='تم حذف سجل '+hij(d);lgRender();
 };
 const autoLog=()=>{if(S.lgauto)lgSave(true)};
+function clearNames(scope){
+ const m=scope||S.clrw||'all';
+ if(m==='p'||m==='all')S.classes.filter(c=>S.sel.includes(c)).forEach(c=>{if(S.grid[c])S.grid[c]={}});
+ if(m==='r'||m==='all')S.rv=[];
+ save();render();
+ setTimeout(()=>msg('🧹 تم مسح أسماء المعلمين'),50);
+}
+let clrDone=true;
+function afterPrintClear(delay){
+ if(!S.clrauto)return;
+ clrDone=false;
+ const go=()=>{if(clrDone)return;clrDone=true;clearNames()};
+ window.addEventListener('afterprint',go,{once:true});
+ setTimeout(go,delay||6000);
+}
+let clrArm=0;
+$('#clrw').onchange=e=>{S.clrw=e.target.value;save()};
+$('#clrauto').onchange=e=>{S.clrauto=e.target.checked;save()};
+$('#clrnow').onclick=()=>{
+ const b=$('#clrnow');
+ if(!clrArm){clrArm=1;b.textContent='⚠️ اضغط مرة أخرى لتأكيد المسح';setTimeout(()=>{clrArm=0;b.textContent='🧹 مسح الأسماء الآن'},4000);return}
+ clrArm=0;b.textContent='🧹 مسح الأسماء الآن';clearNames();
+};
 const AD='٠١٢٣٤٥٦٧٨٩';
 const normP=v=>{let d=String(v==null?'':v).replace(/[٠-٩]/g,c=>AD.indexOf(c)).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);
  if(d.startsWith('0')&&d.length===10)d='966'+d.slice(1);else if(d.length===9&&d[0]==='5')d='966'+d;
